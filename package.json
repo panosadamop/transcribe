@@ -1,0 +1,28 @@
+{
+  "name": "tabscribe",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name tabscribe"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@coderline/alphatab-vite": "^1.9.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "wrangler": "^4.172.1"
+  },
+  "dependencies": {
+    "@coderline/alphatab": "^1.9.0",
+    "@spotify/basic-pitch": "^1.0.1",
+    "jspdf": "^4.2.1"
+  },
+  "private": true,
+  "type": "module"
+}

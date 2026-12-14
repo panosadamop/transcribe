@@ -1,0 +1,63 @@
+{
+  "default": "basic-pitch",
+  "providers": [
+    {
+      "id": "basic-pitch",
+      "label": "Basic Pitch (in your browser, private)",
+      "type": "basic-pitch"
+    },
+    {
+      "id": "claude",
+      "label": "Claude (Anthropic)",
+      "type": "anthropic",
+      "baseUrl": "https://api.anthropic.com",
+      "models": ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"],
+      "modes": ["refine"],
+      "keyUrl": "https://platform.claude.com/settings/keys",
+      "maxTokens": 32000
+    },
+    {
+      "id": "chatgpt",
+      "label": "ChatGPT (OpenAI)",
+      "type": "openai",
+      "baseUrl": "https://api.openai.com/v1",
+      "models": ["gpt-audio-1.5", "gpt-audio-mini"],
+      "modes": ["audio", "refine"],
+      "keyUrl": "https://platform.openai.com/api-keys",
+      "maxTokens": 32000,
+      "maxTokensField": "max_completion_tokens"
+    },
+    {
+      "id": "gemini",
+      "label": "Gemini (Google)",
+      "type": "gemini",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "models": ["gemini-3.8-flash", "gemini-4-argon"],
+      "modes": ["audio", "refine"],
+      "keyUrl": "https://aistudio.google.com/apikey",
+      "maxTokens": 32000
+    },
+    {
+      "id": "openrouter",
+      "enabled": false,
+      "label": "OpenRouter (any model)",
+      "type": "openai",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "models": ["google/gemini-3.8-flash", "anthropic/claude-sonnet-5-5"],
+      "modes": ["audio", "refine"],
+      "keyUrl": "https://openrouter.ai/keys",
+      "maxTokens": 32000
+    },
+    {
+      "id": "ollama",
+      "enabled": false,
+      "label": "Ollama (local)",
+      "type": "openai",
+      "baseUrl": "http://localhost:11434/v1",
+      "models": ["llama3.3"],
+      "modes": ["refine"],
+      "requiresKey": false,
+      "note": "Start Ollama with OLLAMA_ORIGINS set to this site's address so the browser may call it."
+    }
+  ]
+}

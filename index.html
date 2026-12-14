@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TabScribe · audio to tab and score</title>
+    <meta name="description" content="Turn an MP3, WAV or YouTube recording into tablature and sheet music for guitar, oud, saz or bouzouki. Runs entirely in your browser." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b4532a'/%3E%3Cpath d='M7 10h18M7 14h18M7 18h18M7 22h18' stroke='%23f4ead9' stroke-width='1.4'/%3E%3Ccircle cx='13' cy='14' r='2.6' fill='%23f4ead9'/%3E%3Ccircle cx='20' cy='22' r='2.6' fill='%23f4ead9'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"></span>
+        <div>
+          <h1>TabScribe</h1>
+          <p>Recording in, tablature and score out.</p>
+        </div>
+      </div>
+      <p class="privacy" id="privacy">Runs entirely in your browser. Audio is never uploaded and nothing is saved on your device.</p>
+    </header>
+
+    <main>
+      <section class="panel" id="source-panel">
+        <h2><span class="num">1</span> Source</h2>
+        <div class="seg" role="tablist">
+          <button role="tab" class="active" data-src="file">Audio file</button>
+          <button role="tab" data-src="youtube">YouTube</button>
+        </div>
+
+        <div id="src-file" class="src-pane">
+          <label class="drop" id="drop">
+            <input type="file" id="file-input" accept=".mp3,.wav,.m4a,.ogg,.flac,audio/*" hidden />
+            <strong>Choose an MP3 or WAV file</strong>
+            <span>or drop it here</span>
+          </label>
+        </div>
+
+        <div id="src-youtube" class="src-pane" hidden>
+          <div class="row">
+            <input type="url" id="yt-url" placeholder="https://www.youtube.com/watch?v=…" />
+            <button id="yt-load" class="btn">Load video</button>
+          </div>
+          <div id="yt-stage" hidden>
+            <div class="yt-frame"><iframe id="yt-frame" title="YouTube video" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
+            <ol class="steps">
+              <li>Click <b>Start capture</b>, pick <b>This tab</b> and turn on <b>Share tab audio</b>.</li>
+              <li>Play the part of the video you want transcribed.</li>
+              <li>Click <b>Stop</b>. Short passages (under 2 minutes) give the best results.</li>
+            </ol>
+            <div class="row">
+              <button id="yt-capture" class="btn primary">Start capture</button>
+              <span id="yt-status" class="muted"></span>
+              <span class="meter"><span id="yt-level"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="loaded" class="loaded" hidden>
+          <div class="loaded-head"><span id="loaded-name"></span><span id="loaded-dur" class="muted"></span></div>
+          <audio id="preview" controls></audio>
+          <div class="row trim">
+            <label>From <input type="number" id="trim-start" min="0" step="0.5" value="0" /> s</label>
+            <label>to <input type="number" id="trim-end" min="0" step="0.5" /> s</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="num">2</span> Instrument</h2>
+        <div class="inst" id="inst-picker"></div>
+        <div class="grid2">
+          <label>Tuning <select id="tuning"></select></label>
+          <label>Strings, top tab line first <input id="tuning-text" spellcheck="false" /></label>
+        </div>
+        <p class="note" id="inst-note"></p>
+        <div class="checks">
+          <label><input type="checkbox" id="melody" /> Melody only (one note at a time)</label>
+          <label><input type="checkbox" id="fold" checked /> Move notes outside the instrument's range by octaves</label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="num">3</span> Rhythm and detection</h2>
+        <div class="grid3 engine">
+          <label>Transcription engine <select id="engine"></select></label>
+          <label id="engine-model-wrap" hidden>Model <select id="engine-model"></select></label>
+          <label id="engine-mode-wrap" hidden>Method
+            <select id="engine-mode">
+              <option value="audio">AI listens to the audio</option>
+              <option value="refine">Basic Pitch draft, AI corrects it</option>
+            </select>
+          </label>
+          <label id="engine-key-wrap" hidden><span>API key <a id="engine-key-link" target="_blank" rel="noopener">get one</a></span>
+            <input type="password" id="engine-key" autocomplete="off" spellcheck="false" placeholder="kept in memory only" />
+          </label>
+        </div>
+        <p class="note" id="engine-note"></p>
+        <div class="grid3">
+          <label>Title <input id="title" placeholder="Untitled" /></label>
+          <label>Tempo (BPM, blank = detect) <input type="number" id="bpm" min="30" max="300" placeholder="auto" /></label>
+          <label>Time signature
+            <select id="timesig">
+              <option>4/4</option><option>3/4</option><option>2/4</option><option>5/4</option>
+              <option>6/8</option><option>7/8</option><option>9/8</option><option>12/8</option>
+            </select>
+          </label>
+          <label>Shortest note
+            <select id="grid">
+              <option value="4">Eighth</option>
+              <option value="2" selected>Sixteenth</option>
+              <option value="1">Thirty-second</option>
+            </select>
+          </label>
+          <label>Key
+            <select id="key"><option value="auto">Detect</option></select>
+          </label>
+          <label>Sensitivity <input type="range" id="sens" min="0" max="100" value="50" /></label>
+          <label>Ignore notes shorter than <span id="minlen-val">90 ms</span> <input type="range" id="minlen" min="30" max="300" step="10" value="90" /></label>
+        </div>
+        <div class="row go">
+          <button id="go" class="btn primary big" disabled>Transcribe</button>
+          <div class="progress" id="progress" hidden><div id="progress-bar"></div></div>
+          <span id="status" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="panel result" id="result" hidden>
+        <div class="result-head">
+          <h2><span class="num">4</span> Result</h2>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="toolbar">
+          <button id="play" class="btn" disabled>▶ Play</button>
+          <button id="stop" class="btn" disabled>■</button>
+          <span class="spacer"></span>
+          <span class="muted">Export</span>
+          <button class="btn" id="exp-pdf">PDF</button>
+          <button class="btn" id="exp-xml" title="Opens in MuseScore with notation and tab">MuseScore (MusicXML)</button>
+          <button class="btn" id="exp-gp">Guitar Pro</button>
+          <button class="btn" id="exp-midi">MIDI</button>
+        </div>
+        <div class="sheet-wrap" id="sheet-wrap"><div id="sheet"></div></div>
+      </section>
+    </main>
+
+    <footer>
+      Note detection: <a href="https://github.com/spotify/basic-pitch-ts" target="_blank" rel="noopener">Basic Pitch</a> (Apache-2.0), or the AI providers listed in <code>providers.json</code>.
+      Engraving and playback: <a href="https://alphatab.net" target="_blank" rel="noopener">alphaTab</a> (MPL-2.0).
+      Automatic transcriptions are a starting point; check them by ear.
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
