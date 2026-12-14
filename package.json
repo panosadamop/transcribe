@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name tabscribe"
+    "deploy": "npm run build && wrangler deploy"
   },
   "keywords": [],
   "author": "",
